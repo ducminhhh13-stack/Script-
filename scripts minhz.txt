@@ -1,0 +1,510 @@
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local Mouse = LocalPlayer:GetMouse()
+
+-- Khởi tạo UI Gốc
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MinhzHubBlueEdition"
+ScreenGui.ResetOnSpawn = false 
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+if gethui then ScreenGui.Parent = gethui() else ScreenGui.Parent = game:GetService("CoreGui") end
+
+-- ==========================================
+-- 1. CỬA SỔ CHÍNH (MAIN WINDOW)
+-- ==========================================
+local MainWindow = Instance.new("Frame")
+MainWindow.Parent = ScreenGui
+MainWindow.BackgroundColor3 = Color3.fromRGB(15, 16, 22)
+MainWindow.Position = UDim2.new(0.3, 0, 0.25, 0)
+MainWindow.Size = UDim2.new(0, 500, 0, 320)
+MainWindow.Active = true
+MainWindow.Draggable = true
+
+local MainCorner = Instance.new("UICorner", MainWindow)
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+local MainStroke = Instance.new("UIStroke", MainWindow)
+MainStroke.Thickness = 1.5
+MainStroke.Color = Color3.fromRGB(0, 120, 255)
+
+-- THANH TIÊU ĐỀ TRÊN CÙNG (TOPBAR)
+local TopBar = Instance.new("Frame")
+TopBar.Parent = MainWindow
+TopBar.BackgroundColor3 = Color3.fromRGB(22, 23, 30)
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+
+local TopCorner = Instance.new("UICorner", TopBar)
+TopCorner.CornerRadius = UDim.new(0, 12)
+
+local TopBarLine = Instance.new("Frame")
+TopBarLine.Parent = TopBar
+TopBarLine.BackgroundColor3 = Color3.fromRGB(22, 23, 30)
+TopBarLine.BorderSizePixel = 0
+TopBarLine.Position = UDim2.new(0, 0, 0, 30)
+TopBarLine.Size = UDim2.new(1, 0, 0, 10)
+
+-- [KHUNG CHỨA ẢNH ĐẠI DIỆN VỚI ID MỚI]
+local AvatarImage = Instance.new("ImageLabel")
+AvatarImage.Parent = TopBar
+AvatarImage.BackgroundTransparency = 1
+AvatarImage.Position = UDim2.new(0, 12, 0, 6)
+AvatarImage.Size = UDim2.new(0, 28, 0, 28)
+-- Thay đổi ID ảnh theo yêu cầu của bạn tại đây:
+AvatarImage.Image = "rbxassetid://114402362991257"
+
+local AvatarCorner = Instance.new("UICorner", AvatarImage)
+AvatarCorner.CornerRadius = UDim.new(1, 0)
+
+local AvatarStroke = Instance.new("UIStroke", AvatarImage)
+AvatarStroke.Color = Color3.fromRGB(0, 120, 255)
+AvatarStroke.Thickness = 1
+
+-- TÊN HUB
+local MainTitle = Instance.new("TextLabel")
+MainTitle.Parent = TopBar
+MainTitle.BackgroundTransparency = 1
+MainTitle.Position = UDim2.new(0, 48, 0, 0)
+MainTitle.Size = UDim2.new(0, 200, 1, 0)
+MainTitle.Font = Enum.Font.GothamBold
+MainTitle.Text = "MINHZ HUB"
+MainTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+MainTitle.TextSize = 14
+MainTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- NÚT TẮT X
+local CloseButton = Instance.new("TextButton")
+CloseButton.Parent = TopBar
+CloseButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+CloseButton.Position = UDim2.new(1, -35, 0, 8)
+CloseButton.Size = UDim2.new(0, 23, 0, 23)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 12
+
+local CloseCorner = Instance.new("UICorner", CloseButton)
+CloseCorner.CornerRadius = UDim.new(0, 6)
+
+-- ==========================================
+-- 2. THANH DANH MỤC BÊN TRÁI (SIDEBAR)
+-- ==========================================
+local SideBar = Instance.new("Frame")
+SideBar.Parent = MainWindow
+SideBar.BackgroundColor3 = Color3.fromRGB(18, 19, 25)
+SideBar.Position = UDim2.new(0, 0, 0, 40)
+SideBar.Size = UDim2.new(0, 140, 1, -40)
+
+local SideCorner = Instance.new("UICorner", SideBar)
+SideCorner.CornerRadius = UDim.new(0, 12)
+
+local TabButtonsFrame = Instance.new("Frame")
+TabButtonsFrame.Parent = SideBar
+TabButtonsFrame.BackgroundTransparency = 1
+TabButtonsFrame.Position = UDim2.new(0, 0, 0, 15)
+TabButtonsFrame.Size = UDim2.new(1, 0, 1, -15)
+
+local TabListLayout = Instance.new("UIListLayout")
+TabListLayout.Parent = TabButtonsFrame
+TabListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabListLayout.Padding = UDim.new(0, 6)
+
+local TabPadding = Instance.new("UIPadding", TabButtonsFrame)
+TabPadding.PaddingLeft = UDim.new(0, 10)
+
+-- ==========================================
+-- 3. KHU VỰC NỘI DUNG CHÍNH (PAGES FRAME)
+-- ==========================================
+local PagesFrame = Instance.new("Frame")
+PagesFrame.Parent = MainWindow
+PagesFrame.BackgroundTransparency = 1
+PagesFrame.Position = UDim2.new(0, 140, 0, 40)
+PagesFrame.Size = UDim2.new(1, -140, 1, -40)
+
+local tabs = {}
+local activeTab = nil
+
+local function CreateTab(tabName)
+    local TabBtn = Instance.new("TextButton")
+    TabBtn.Size = UDim2.new(0, 120, 0, 32)
+    TabBtn.BackgroundColor3 = Color3.fromRGB(28, 29, 38)
+    TabBtn.Font = Enum.Font.GothamSemibold
+    TabBtn.Text = tabName
+    TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TabBtn.TextSize = 11
+    TabBtn.Parent = TabButtonsFrame
+    
+    local BtnCorner = Instance.new("UICorner", TabBtn)
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    
+    local Page = Instance.new("Frame")
+    Page.Size = UDim2.new(1, 0, 1, 0)
+    Page.BackgroundTransparency = 1
+    Page.Visible = false
+    Page.Parent = PagesFrame
+    
+    local PageGrid = Instance.new("UIGridLayout", Page)
+    PageGrid.CellPadding = UDim2.new(0, 10, 0, 10)
+    PageGrid.CellSize = UDim2.new(0, 165, 0, 40)
+    
+    local PagePadding = Instance.new("UIPadding", Page)
+    PagePadding.PaddingLeft = UDim.new(0, 15)
+    PagePadding.PaddingTop = UDim.new(0, 15)
+
+    TabBtn.MouseButton1Click:Connect(function()
+        if activeTab then
+            activeTab.Page.Visible = false
+            activeTab.Btn.BackgroundColor3 = Color3.fromRGB(28, 29, 38)
+            activeTab.Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        end
+        Page.Visible = true
+        TabBtn.BackgroundColor3 = Color3.fromRGB(35, 36, 48)
+        TabBtn.TextColor3 = Color3.fromRGB(0, 120, 255)
+        activeTab = {Page = Page, Btn = TabBtn}
+    end)
+    
+    tabs[tabName] = {Page = Page, Btn = TabBtn}
+    return Page
+end
+
+local function AddFeatureButton(targetPage, text, callback)
+    local FuncBtn = Instance.new("TextButton")
+    FuncBtn.BackgroundColor3 = Color3.fromRGB(25, 26, 35)
+    FuncBtn.Font = Enum.Font.GothamSemibold
+    FuncBtn.Text = text
+    FuncBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    FuncBtn.TextSize = 12
+    FuncBtn.Parent = targetPage
+    
+    local FC = Instance.new("UICorner", FuncBtn)
+    FC.CornerRadius = UDim.new(0, 6)
+    
+    local FS = Instance.new("UIStroke", FuncBtn)
+    FS.Color = Color3.fromRGB(45, 46, 55)
+    
+    FuncBtn.MouseEnter:Connect(function() FS.Color = Color3.fromRGB(0, 120, 255) end)
+    FuncBtn.MouseLeave:Connect(function() FS.Color = Color3.fromRGB(45, 46, 55) end)
+    FuncBtn.MouseButton1Click:Connect(callback)
+    return FuncBtn
+end
+
+local function AddInputFeature(targetPage, placeholder, callback)
+    local TextBox = Instance.new("TextBox")
+    TextBox.BackgroundColor3 = Color3.fromRGB(25, 26, 35)
+    TextBox.Font = Enum.Font.GothamSemibold
+    TextBox.PlaceholderText = placeholder
+    TextBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+    TextBox.Text = ""
+    TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TextBox.TextSize = 12
+    TextBox.Parent = targetPage
+
+    local FC = Instance.new("UICorner", TextBox)
+    FC.CornerRadius = UDim.new(0, 6)
+
+    local FS = Instance.new("UIStroke", TextBox)
+    FS.Color = Color3.fromRGB(45, 46, 55)
+
+    TextBox.Focused:Connect(function() FS.Color = Color3.fromRGB(0, 120, 255) end)
+    TextBox.FocusLost:Connect(function()
+        FS.Color = Color3.fromRGB(45, 46, 55)
+        local inputNumber = tonumber(TextBox.Text)
+        if inputNumber then
+            if inputNumber < 1 then inputNumber = 1 end
+            if inputNumber > 10000 then inputNumber = 10000 end
+            TextBox.Text = "Tốc độ: " .. tostring(inputNumber)
+            callback(inputNumber)
+        else
+            TextBox.Text = ""
+        end
+    end)
+end
+
+-- ==========================================
+-- LOGIC HỆ THỐNG (FLY, AIMBOT, FLING)
+-- ==========================================
+local flying = false
+local flySpeed = 60
+local bv, bg 
+
+local function StartFly()
+    if flying then return end
+    flying = true
+    local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local RootPart = Character:WaitForChild("HumanoidRootPart")
+    local Humanoid = Character:WaitForChild("Humanoid")
+    
+    bv = Instance.new("BodyVelocity", RootPart)
+    bv.Name = "FlyBV"
+    bv.Velocity = Vector3.new(0, 0, 0)
+    bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+    
+    bg = Instance.new("BodyGyro", RootPart)
+    bg.Name = "FlyBG"
+    bg.CFrame = RootPart.CFrame
+    bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+    bg.P = 10000
+    
+    spawn(function()
+        while flying and Character and RootPart do
+            task.wait()
+            local moveDir = Humanoid.MoveDirection
+            if moveDir.Magnitude > 0 then
+                bv.Velocity = Camera.CFrame:VectorToWorldSpace(moveDir) * flySpeed
+                bg.CFrame = Camera.CFrame
+            else
+                bv.Velocity = Vector3.new(0, 0, 0)
+            end
+        end
+    end)
+end
+
+local function StopFly()
+    flying = false
+    if bv then bv:Destroy() end
+    if bg then bg:Destroy() end
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.PlatformStand = false
+    end
+end
+
+local aimbotEnabled = false
+local aimPart = "Head" 
+local aimConnection
+
+local function GetClosestPlayer()
+    local closestPlayer = nil
+    local shortestDistance = math.huge
+    for _, v in pairs(Players:GetPlayers()) do
+        if v ~= LocalPlayer and v.Character and v.Character:FindFirstChild(aimPart) and v.Character:FindFirstChildOfClass("Humanoid") and v.Character:FindFirstChildOfClass("Humanoid").Health > 0 then
+            if LocalPlayer.Team and v.Team == LocalPlayer.Team then continue end
+            local screenPos, onScreen = Camera:WorldToViewportPoint(v.Character[aimPart].Position)
+            if onScreen then
+                local distance = (Vector2.new(Mouse.X, Mouse.Y) - Vector2.new(screenPos.X, screenPos.Y)).Magnitude
+                if distance < shortestDistance then closestPlayer = v shortestDistance = distance end
+            end
+        end
+    end
+    return closestPlayer
+end
+
+local function StartAimbot()
+    if aimbotEnabled then return end
+    aimbotEnabled = true
+    aimConnection = game:GetService("RunService").RenderStepped:Connect(function()
+        if not aimbotEnabled then return end
+        local target = GetClosestPlayer()
+        if target and target.Character and target.Character:FindFirstChild(aimPart) then
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character[aimPart].Position)
+        end
+    end)
+end
+
+local function StopAimbot()
+    aimbotEnabled = false
+    if aimConnection then aimConnection:Disconnect() aimConnection = nil end
+end
+
+local spinEnabled = false
+local ragdollEnabled = false
+local flingEnabled = false
+local flingThruster
+
+-- ==========================================
+-- 4. PHÂN CHIA TỪNG TAB NỘI DUNG VÀ NÚT BẤM
+-- ==========================================
+
+-- --- TAB TRANG CHỦ ---
+local HomePage = CreateTab("🏠 Trang Chủ")
+
+-- Nút Creator
+local CreatorBtn = AddFeatureButton(HomePage, "👑 Creator: benn383333", function() 
+    print("Menu phát triển bởi benn383333") 
+end)
+CreatorBtn.TextColor3 = Color3.fromRGB(0, 120, 255)
+
+-- Nút Discord trong Trang Chủ
+local DiscordBtn = AddFeatureButton(HomePage, "💬 Discord (Click to Copy)", function() end)
+DiscordBtn.TextColor3 = Color3.fromRGB(88, 101, 242)
+
+DiscordBtn.MouseButton1Click:Connect(function()
+    if setclipboard then
+        setclipboard("https://discord.gg/Qx4gqNPJ9")
+        DiscordBtn.Text = "✅ Đã Copy Link!"
+        task.wait(2)
+        DiscordBtn.Text = "💬 Discord (Click to Copy)"
+    end
+end)
+
+AddFeatureButton(HomePage, "Kiểm tra hệ thống", function() print("Hệ thống hoạt động tốt!") end)
+
+-- TAB CHIẾN ĐẤU
+local CombatPage = CreateTab("🎯 Chiến Đấu")
+local AimbotBtn = AddFeatureButton(CombatPage, "🎯 Aimbot: ĐANG TẮT", function()
+    if aimbotEnabled then StopAimbot() else StartAimbot() end
+end)
+local AimTargetBtn = AddFeatureButton(CombatPage, "🔒 Khóa vào: ĐẦU", function()
+    if aimPart == "Head" then aimPart = "HumanoidRootPart" AimTargetBtn.Text = "🔒 Khóa vào: BODY" else aimPart = "Head" AimTargetBtn.Text = "🔒 Khóa vào: ĐẦU" end
+end)
+
+spawn(function()
+    while task.wait(0.1) do
+        if ScreenGui and ScreenGui.Parent then AimbotBtn.Text = aimbotEnabled and "🎯 Aimbot: ĐANG BẬT" or "🎯 Aimbot: ĐANG TẮT" else break end
+    end
+end)
+
+-- TAB NGƯỜI CHƠI
+local PlayerPage = CreateTab("🏃‍♂️ Người Chơi")
+AddInputFeature(PlayerPage, "Gõ Tốc Độ (1-10000)", function(value)
+    local Hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if Hum then Hum.WalkSpeed = value end
+end)
+local FlyBtn = AddFeatureButton(PlayerPage, "🚀 Bay: ĐANG TẮT", function()
+    if flying then StopFly() else StartFly() end
+end)
+spawn(function()
+    while task.wait(0.1) do
+        if ScreenGui and ScreenGui.Parent then FlyBtn.Text = flying and "🚀 Bay: ĐANG BẬT" or "🚀 Bay: ĐANG TẮT" else break end
+    end
+end)
+AddFeatureButton(PlayerPage, "Tốc chạy chuẩn (16)", function()
+    local Hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if Hum then Hum.WalkSpeed = 16 end
+end)
+
+-- TAB TROLL
+local TrollPage = CreateTab("🤡 Troll")
+
+local FlingBtn = AddFeatureButton(TrollPage, "💥 Fling Thực Tế: TẮT", function()
+    flingEnabled = not flingEnabled
+    FlingBtn.Text = flingEnabled and "💥 Fling Thực Tế: BẬT" or "💥 Fling Thực Tế: TẮT"
+    
+    local Character = LocalPlayer.Character
+    local RootPart = Character and Character:FindFirstChild("HumanoidRootPart")
+    local Hum = Character and Character:FindFirstChildOfClass("Humanoid")
+    
+    if flingEnabled and RootPart and Hum then
+        flingThruster = Instance.new("RocketPropulsion")
+        flingThruster.Name = "BypassFling"
+        flingThruster.Parent = RootPart
+        flingThruster.TargetRadius = 1
+        flingThruster.MaxSpeed = 5000 
+        flingThruster.MaxThrust = 50000
+        flingThruster.ThrustP = 5000
+        
+        task.spawn(function()
+            while flingEnabled and RootPart and RootPart.Parent do
+                game:GetService("RunService").Heartbeat:Wait()
+                RootPart.Velocity = Vector3.new(0, 2000, 0)
+                for _, part in pairs(Character:GetChildren()) do
+                    if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                        part.CanCollide = false
+                        pcall(function() sethiddenproperty(part, "NetworkIsServerOwned", false) end)
+                    end
+                end
+            end
+        end)
+    else
+        if flingThruster then flingThruster:Destroy() end
+        if RootPart then RootPart.Velocity = Vector3.new(0,0,0) end
+        if Character then
+            for _, part in pairs(Character:GetChildren()) do
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+        end
+    end
+end)
+
+local SpinBtn = AddFeatureButton(TrollPage, "🌀 Xoay Vòng Vòng: TẮT", function()
+    spinEnabled = not spinEnabled
+    SpinBtn.Text = spinEnabled and "🌀 Xoay Vòng Vòng: BẬT" or "🌀 Xoay Vòng Vòng: TẮT"
+    local Character = LocalPlayer.Character
+    local RootPart = Character and Character:FindFirstChild("HumanoidRootPart")
+    if spinEnabled and RootPart then
+        task.spawn(function()
+            while spinEnabled and RootPart and RootPart.Parent do
+                task.wait()
+                RootPart.CFrame = RootPart.CFrame * CFrame.Angles(0, math.rad(25), 0)
+            end
+        end)
+    end
+end)
+
+local RagdollBtn = AddFeatureButton(TrollPage, "💥 Ngã Lăn Quay: TẮT", function()
+    ragdollEnabled = not ragdollEnabled
+    RagdollBtn.Text = ragdollEnabled and "💥 Ngã Lăn Quay: BẬT" or "💥 Ngã Lăn Quay: TẮT"
+    local Hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if Hum then Hum.PlatformStand = ragdollEnabled end
+end)
+
+AddFeatureButton(TrollPage, "👁️ FOV Ác Quỷ (120)", function() Camera.FieldOfView = 120 end)
+AddFeatureButton(TrollPage, "👁️ FOV Chuẩn (70)", function() Camera.FieldOfView = 70 end)
+
+-- TAB CÀI ĐẶT
+local SettingsPage = CreateTab("⚙️ Cài Đặt")
+local function TotalCleanUp()
+    StopFly() StopAimbot() spinEnabled = false flingEnabled = false
+    if flingThruster then flingThruster:Destroy() end
+    local Hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if Hum then Hum.PlatformStand = false end
+    local RootPart = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if RootPart then RootPart.Velocity = Vector3.new(0,0,0) end
+    if LocalPlayer.Character then
+        for _, part in pairs(LocalPlayer.Character:GetChildren()) do
+            if part:IsA("BasePart") then part.CanCollide = true end
+        end
+    end
+    Camera.FieldOfView = 70
+    ScreenGui:Destroy()
+end
+
+AddFeatureButton(SettingsPage, "Xóa Menu hoàn toàn", TotalCleanUp)
+CloseButton.MouseButton1Click:Connect(TotalCleanUp)
+
+tabs["🏠 Trang Chủ"].Btn.BackgroundColor3 = Color3.fromRGB(35, 36, 48)
+tabs["🏠 Trang Chủ"].Btn.TextColor3 = Color3.fromRGB(0, 120, 255)
+tabs["🏠 Trang Chủ"].Page.Visible = true
+activeTab = {Page = tabs["🏠 Trang Chủ"].Page, Btn = tabs["🏠 Trang Chủ"].Btn}
+
+-- ==========================================
+-- 5. NÚT ẤN THU NHỎ / HIỆN LÊN
+-- ==========================================
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Parent = ScreenGui
+ToggleButton.BackgroundColor3 = Color3.fromRGB(15, 16, 22)
+ToggleButton.Position = UDim2.new(0.05, 0, 0.1, 0)
+ToggleButton.Size = UDim2.new(0, 75, 0, 30)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.Text = "MINHZ: ON"
+ToggleButton.TextColor3 = Color3.fromRGB(0, 120, 255)
+ToggleButton.TextSize = 11
+ToggleButton.Active = true
+ToggleButton.Draggable = true
+
+local ToggleCorner = Instance.new("UICorner", ToggleButton)
+ToggleCorner.CornerRadius = UDim.new(0, 4)
+
+local ToggleStroke = Instance.new("UIStroke", ToggleButton)
+ToggleStroke.Color = Color3.fromRGB(0, 120, 255)
+ToggleStroke.Thickness = 1.5
+
+local isVisible = true
+ToggleButton.MouseButton1Down:Connect(function()
+    isVisible = not isVisible
+    if isVisible then
+        MainWindow.Visible = true
+        MainWindow:TweenSize(UDim2.new(0, 500, 0, 320), Enum.EasingDirection.Out, Enum.EasingStyle.Quart, 0.2, true)
+        ToggleButton.Text = "MINHZ: ON"
+        ToggleButton.TextColor3 = Color3.fromRGB(0, 120, 255)
+        ToggleStroke.Color = Color3.fromRGB(0, 120, 255)
+    else
+        MainWindow:TweenSize(UDim2.new(0, 500, 0, 0), Enum.EasingDirection.In, Enum.EasingStyle.Quart, 0.2, true, function()
+            MainWindow.Visible = false
+        end)
+        ToggleButton.Text = "MINHZ: OFF"
+        ToggleButton.TextColor3 = Color3.fromRGB(120, 120, 120)
+        ToggleStroke.Color = Color3.fromRGB(120, 120, 120)
+    end
+end)
